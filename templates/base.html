@@ -27,7 +27,7 @@
     </aside>
     <main class="main">
         <header class="topbar">
-            <div><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.is_staff|yesno:"Administrator,Sales User" }}</small></div>
+            <div style = "display: flex">Welcome, &nbsp;<strong>{{ user.get_full_name|default:user.username }}!</strong> &nbsp;&#127949</div>
         </header>
         <div class="content">
             {% if messages %}{% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}{% endif %}
