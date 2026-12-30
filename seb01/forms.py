@@ -1,0 +1,27 @@
+from django import forms
+from django.contrib.auth.forms import AuthenticationForm
+from .models import Category, Product, Color, PaymentMode, Sale
+
+
+class LoginForm(AuthenticationForm):
+    username = forms.CharField(widget=forms.TextInput(attrs={'placeholder': 'Username', 'autocomplete': 'username'}))
+    password = forms.CharField(widget=forms.PasswordInput(attrs={'placeholder': 'Password', 'autocomplete': 'current-password'}))
+
+
+class SaleForm(forms.ModelForm):
+    class Meta:
+        model = Sale
+        fields = '__all__'
+        widgets = {
+            'address_line_2': forms.TextInput(),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for name, field in self.fields.items():
+            field.widget.attrs['class'] = 'form-control'
+
+        self.fields['category'].queryset = Category.objects.filter(is_active=True)
+        self.fields['product'].queryset = Product.objects.filter(is_active=True)
+        self.fields['color'].queryset = Color.objects.filter(is_active=True)
+        self.fields['payment_mode'].queryset = PaymentMode.objects.filter(is_active=True)

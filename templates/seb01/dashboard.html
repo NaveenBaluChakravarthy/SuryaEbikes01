@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Dashboard | Surya E-Bikes{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">Overview</p><h1>Dashboard</h1></div>
+    <a class="primary-btn" href="{% url 'sale_create' %}">+ Add Sale</a>
+</div>
+
+<section class="stats-grid">
+    <article class="stat-card"><div class="stat-icon">CU</div><div><span>Customers</span><strong>{{ customer_count }}</strong></div></article>
+    <article class="stat-card"><div class="stat-icon">SA</div><div><span>Total Sales</span><strong>{{ sales_count }}</strong></div></article>
+    <article class="stat-card"><div class="stat-icon">UN</div><div><span>Units Sold</span><strong>{{ units_sold }}</strong></div></article>
+    <article class="stat-card"><div class="stat-icon">₹</div><div><span>Revenue</span><strong>₹{{ revenue|floatformat:2 }}</strong></div></article>
+</section>
+
+<section class="panel">
+    <div class="panel-heading"><div><p class="eyebrow">Latest activity</p><h2>Recent Sales</h2></div><a href="{% url 'sale_list' %}">View all</a></div>
+    <div class="table-wrap">
+        <table>
+            <thead><tr><th>Customer</th><th>Product</th><th>Quantity</th><th>Payment</th><th>Amount</th><th>Date</th></tr></thead>
+            <tbody>
+            {% for sale in recent_sales %}
+            <tr>
+                <td><strong>{{ sale.customer_name }}</strong><small>{{ sale.mobile_number }}</small></td>
+                <td>{{ sale.product.name }}</td><td>{{ sale.quantity }}</td><td><span class="badge">{{ sale.payment_mode.name }}</span></td>
+                <td>₹{{ sale.total_amount|floatformat:2 }}</td><td>{{ sale.created_at|date:"d M Y" }}</td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="6" class="empty-state">No sales recorded yet.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

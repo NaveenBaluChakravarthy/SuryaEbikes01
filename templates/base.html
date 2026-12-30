@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Surya E-Bikes{% endblock %}</title>
+    {% load static %}
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+    {% if user.is_authenticated %}
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-logo">
+                <img src="{% static 'logo.png' %}" alt="Surya E-Bikes" onerror="this.hidden=true">
+                <span class="brand-mark">SE</span>
+            </div>
+            <div><strong>Surya</strong><small>E-Bikes</small></div>
+        </div>
+        <nav>
+            <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{% url 'sale_list' %}" class="{% if 'sale' in request.resolver_match.url_name %}active{% endif %}">Inventory / Sales</a>
+        </nav>
+        <form action="{% url 'logout' %}" method="post" class="logout-form">
+            {% csrf_token %}<button type="submit">Log out</button>
+        </form>
+    </aside>
+    <main class="main">
+        <header class="topbar">
+            <div><strong>{{ user.get_full_name|default:user.username }}</strong><small>{{ user.is_staff|yesno:"Administrator,Sales User" }}</small></div>
+        </header>
+        <div class="content">
+            {% if messages %}{% for message in messages %}<div class="alert">{{ message }}</div>{% endfor %}{% endif %}
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+    {% else %}
+    {% block login_content %}{% endblock %}
+    {% endif %}
+</body>
+</html>

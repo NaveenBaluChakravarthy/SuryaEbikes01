@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}Sign in | Surya E-Bikes{% endblock %}
+{% block login_content %}
+<main class="login-page">
+    <section class="login-card">
+        <div class="login-brand">
+            <div class="brand-logo">
+                <img src="{% static 'logo.png' %}" alt="Surya E-Bikes" onerror="this.hidden=true">
+                <span class="brand-mark">SE</span>
+            </div>
+            <div><strong>Surya E-Bikes</strong><small>Inventory Management</small></div>
+        </div>
+        <h1>Welcome back</h1>
+        <p>Sign in to manage inventory and sales.</p>
+        <form method="post">
+            {% csrf_token %}
+            <label>Username</label>{{ form.username }}
+            <label>Password</label>{{ form.password }}
+            {% if form.errors %}<div class="form-error">The username or password is incorrect.</div>{% endif %}
+            <button class="primary-btn" type="submit">Sign in</button>
+        </form>
+    </section>
+</main>
+{% endblock %}
