@@ -14,6 +14,12 @@ class SaleForm(forms.ModelForm):
         fields = '__all__'
         widgets = {
             'address_line_2': forms.TextInput(),
+            'email_id': forms.EmailInput(),
+            'mobile_number': forms.TextInput(attrs={'inputmode': 'tel'}),
+            'pin_code': forms.TextInput(attrs={'inputmode': 'numeric'}),
+            'quantity': forms.NumberInput(attrs={'min': '1'}),
+            'price': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
+            'discount': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
         }
 
     def __init__(self, *args, **kwargs):

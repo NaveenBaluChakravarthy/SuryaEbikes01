@@ -1,9 +1,9 @@
 {% extends "base.html" %}
-{% block title %}Inventory / Sales | Surya E-Bikes{% endblock %}
+{% block title %}Invoices | Surya E-Bikes{% endblock %}
 {% block content %}
 <div class="page-heading">
-    <div><p class="eyebrow">Records</p><h1>Inventory / Sales</h1></div>
-    <a class="primary-btn" href="{% url 'sale_create' %}">+ Add Sale</a>
+    <div><p class="eyebrow">Records</p><h1>Invoices</h1></div>
+    <a class="primary-btn" href="{% url 'sale_create' %}">+ Create Invoice</a>
 </div>
 <form class="search-bar" method="get">
     <input type="search" name="q" value="{{ query }}" placeholder="Search customer, mobile or chassis number">
@@ -12,20 +12,21 @@
 <section class="panel">
     <div class="table-wrap">
         <table>
-            <thead><tr><th>Customer</th><th>Address</th><th>Product</th><th>Numbers</th><th>Price</th><th>Qty</th><th>Payment</th><th>Action</th></tr></thead>
+            <thead><tr><th>Invoice</th><th>Customer</th><th>Address</th><th>Product</th><th>Numbers</th><th>Price</th><th>Qty</th><th>Payment</th><th>Action</th></tr></thead>
             <tbody>
             {% for sale in sales %}
             <tr>
+                <td><strong>{{ sale.invoice_number|default:"Not assigned" }}</strong><small>{{ sale.created_at|date:"d M Y" }}</small></td>
                 <td><strong>{{ sale.customer_name }}</strong><small>{{ sale.mobile_number }} · {{ sale.email_id }}</small></td>
                 <td><small>{{ sale.city }}, {{ sale.state }} - {{ sale.pin_code }}</small></td>
                 <td><strong>{{ sale.product.name }}</strong><small>{{ sale.category.name }} · {{ sale.color.name }}</small></td>
                 <td><small>Chassis: {{ sale.chassis_number }}<br>VIN: {{ sale.vin_number }}<br>BIN: {{ sale.bin_number }}</small></td>
                 <td>₹{{ sale.total_amount|floatformat:2 }}</td><td>{{ sale.quantity }}</td>
                 <td><span class="badge">{{ sale.payment_mode.name }}</span></td>
-                <td><a class="edit-link" href="{% url 'sale_edit' sale.pk %}">Edit</a></td>
+                <td><a class="edit-link" href="{% url 'invoice_detail' sale.pk %}">View / Print</a><br><a class="edit-link" href="{% url 'sale_edit' sale.pk %}">Edit</a></td>
             </tr>
             {% empty %}
-            <tr><td colspan="8" class="empty-state">No matching records found.</td></tr>
+            <tr><td colspan="9" class="empty-state">No matching records found.</td></tr>
             {% endfor %}
             </tbody>
         </table>

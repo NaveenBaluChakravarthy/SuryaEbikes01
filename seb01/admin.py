@@ -1,5 +1,5 @@
 from django.contrib import admin
-from .models import Category, Product, Color, PaymentMode, Sale
+from .models import Category, Product, Color, PaymentMode, Sale, Parameters
 
 
 @admin.register(Category)
@@ -29,3 +29,10 @@ class SaleAdmin(admin.ModelAdmin):
     list_display = ('customer_name', 'product', 'quantity', 'price', 'payment_mode', 'created_at')
     list_filter = ('category', 'product', 'payment_mode', 'created_at')
     search_fields = ('customer_name', 'mobile_number', 'chassis_number', 'vin_number', 'bin_number')
+
+
+@admin.register(Parameters)
+class ParametersAdmin(admin.ModelAdmin):
+    list_display = ('parameter', 'parameter_data_type', 'value')
+    list_editable = ('parameter_data_type', 'value')
+    search_fields = ('parameter', 'value')

@@ -1,0 +1,239 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Invoice {{ sale.invoice_number }} | Surya E-Bikes{% endblock %}
+{% block content %}
+<div class="page-heading invoice-toolbar">
+    <div><p class="eyebrow">Printable invoice</p><h1>Invoice {{ sale.invoice_number }}</h1></div>
+    <div class="invoice-actions">
+        <a class="secondary-btn" href="{% url 'sale_edit' sale.pk %}">Edit</a>
+        <button class="primary-btn" type="button" onclick="printInvoice()">Print Invoice</button>
+    </div>
+</div>
+
+<article class="invoice-sheet">
+    <img class="invoice-banner" src="{% static 'banner.jpg' %}" alt="Surya E-Bikes" width="150%">
+
+    <div class="invoice-meta" style = "display: flex; gap: 20px;">
+        <section class="customer-details">
+            <b>Vehicle Tax Invoice</b><br><br>
+            Invoice No.: <b>{{ sale.invoice_number }}</b><br>
+            Invoice Date: <b>{{ sale.created_at|date:"Y-m-d" }}</b><br>
+            Payment Mode: <b>{{ sale.payment_mode.name }}</b><br>
+        </section>        
+        <section class="customer-details">
+            <b>To</b><br>
+            Customer: <b>{{ sale.customer_name }}</b><br>
+            Mobile: {{ sale.mobile_number }}<br>
+            Email: {{ sale.email_id }}<br>
+            Address: {{ sale.address_line_1 }}{% if sale.address_line_2 %}, {{ sale.address_line_2 }}{% endif %}<br>
+            {{ sale.city }}, {{ sale.district }}, {{ sale.state }} - {{ sale.pin_code }}</p>
+        </section>
+
+    </div>
+
+    <table class="invoice-items">
+        <thead>
+            <tr>
+                <th>Description</th>
+                <th>HSN</th>
+                <th>Qty</th>
+                <th>Rate</th>
+                <th>Discount</th>
+                <th>Amount</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td>
+                    Model: <b>{{ sale.product.name }}</b><br>
+                    Color: {{ sale.color.name }}<br>
+                    Chassis: {{ sale.chassis_number }}<br>
+                    VIN: {{ sale.vin_number }}<br>
+                    BIN: {{ sale.bin_number }}<br>
+                    MCU: {{ sale.mcu_number }}<br>
+                    Motor: {{ sale.motor_number }}<br>
+                    Charger: {{ sale.charger_number }}
+                </td>
+                <td>{{ sale.hsn_code }}</td>
+                <td>{{ sale.quantity }}</td>
+                <td>{{ sale.price|floatformat:2 }}</td>
+                <td>{{ sale.discount|floatformat:2 }}</td>
+                <td>{{ sale.subtotal|floatformat:2 }}</td>
+            </tr>
+            <tr>
+                <td colspan="3" style="text-align: left;">            
+                    <b>Amount in Words:</b><br>
+                    <span id="amount-in-words" data-amount="{{ sale.total_amount }}"></span>
+                </td>
+                <td colspan="2" style="text-align: right;">
+                    <strong>Total Amount before Tax</strong>
+                    <strong>CGST @ ({{ param.cgst_rate }}%)</strong>
+                    <strong>SGST @ ({{ param.sgst_rate }}%)</strong>
+                    <strong>Total Tax Amount</strong>
+                    <strong>Total Amount after Tax</strong>
+                </td>
+                <td>
+                    <strong>{{ sale.taxable_amount|floatformat:2 }}</strong>
+                    <strong>{{ sale.cgst_amount|floatformat:2 }}</strong>
+                    <strong>{{ sale.sgst_amount|floatformat:2 }}</strong>
+                    <strong>{{ sale.total_tax|floatformat:2 }}</strong>
+                    <strong>{{ sale.total_amount|floatformat:2 }}</strong>
+                </td>
+            </tr>
+            <tr>
+                <td colspan="3" style="text-align: left;">
+                    <strong>Terms & Conditions:</strong><br>
+                    1. Goods once sold will not be taken back.<br>
+                    2. Goods are sold as per manufacturer warranty terms.<br>
+                    3. All disputes are subject to jurisdiction.
+                </td> 
+                <td colspan="3" style="text-align: left;">
+                    <strong>Bank Details:</strong>
+                    Bank Name: {{ param.bank_name }}<br>
+                    Account Number: {{ param.account_number }}<br>
+                    IFSC Code: {{ param.ifsc_code }}<br>
+                    Branch: {{ param.branch_name }}<br>
+                </td> 
+            </tr>  
+            <tr>
+                <td colspan="3" style="text-align: center;">
+                    <strong>Customer Signature</strong><br><br><br><br>
+                </td>
+                <td colspan="3" style="text-align: center;">
+                    <strong>For Surya E-Bikes</strong><br><br><br>
+                    <strong>Authorized Signatory</strong>
+                </td>   
+            </tr>                         
+        </tbody>
+    </table>
+</article>
+
+<script>
+function printInvoice() {
+    const invoice = document.querySelector('.invoice-sheet');
+    if (!invoice) return;
+
+    const printFrame = document.createElement('iframe');
+    printFrame.style.position = 'fixed';
+    printFrame.style.right = '0';
+    printFrame.style.bottom = '0';
+    printFrame.style.width = '0';
+    printFrame.style.height = '0';
+    printFrame.style.border = '0';
+    document.body.appendChild(printFrame);
+
+    const frameDocument = printFrame.contentDocument || printFrame.contentWindow.document;
+    frameDocument.open();
+    frameDocument.write(`
+        <!doctype html>
+        <html>
+        <head>
+            <meta charset="utf-8">
+            <title>Invoice {{ sale.invoice_number }}</title>
+            <link rel="stylesheet" href="{% static 'css/app.css' %}">
+            <style>
+                @page { size: A4; margin: 8mm; }
+                html, body { width: 100%; margin: 0; background: #fff; }
+                .invoice-sheet {
+                    display: block;
+                    width: 100%;
+                    max-width: none;
+                    margin: 0;
+                    border: 0;
+                    border-radius: 0;
+                    padding: 0;
+                }
+                .invoice-banner { max-height: 130px; }
+                .invoice-meta {
+                    grid-template-columns: 1fr 280px;
+                    gap: 0;
+                    margin: 14px 0 12px;
+                    border: 0;
+                    border-radius: 14px;
+                    overflow: hidden;
+                    background: transparent;
+                }
+                .invoice-meta > section { padding: 16px 18px; }
+                .invoice-meta > section:first-child {
+                    grid-column: 1;
+                    border-right: 0;
+                }
+                .invoice-meta-right {
+                    grid-column: 2;
+                    border-left: 0;
+                    background: transparent;
+                }
+            </style>
+        </head>
+        <body>${invoice.outerHTML}</body>
+        </html>
+    `);
+    frameDocument.close();
+
+    printFrame.onload = function () {
+        printFrame.contentWindow.focus();
+        printFrame.contentWindow.print();
+        setTimeout(function () {
+            document.body.removeChild(printFrame);
+        }, 1000);
+    };
+}
+
+function numberToWords(num) {
+    const ones = [
+        '', 'One', 'Two', 'Three', 'Four', 'Five',
+        'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+        'Eleven', 'Twelve', 'Thirteen', 'Fourteen',
+        'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen',
+        'Nineteen'
+    ];
+
+    const tens = [
+        '', '', 'Twenty', 'Thirty', 'Forty',
+        'Fifty', 'Sixty', 'Seventy', 'Eighty', 'Ninety'
+    ];
+
+    function convert(n) {
+        if (n < 20) return ones[n];
+        if (n < 100) {
+            return tens[Math.floor(n / 10)] +
+                (n % 10 ? ' ' + ones[n % 10] : '');
+        }
+        if (n < 1000) {
+            return ones[Math.floor(n / 100)] +
+                ' Hundred' +
+                (n % 100 ? ' ' + convert(n % 100) : '');
+        }
+        if (n < 100000) {
+            return convert(Math.floor(n / 1000)) +
+                ' Thousand' +
+                (n % 1000 ? ' ' + convert(n % 1000) : '');
+        }
+        if (n < 10000000) {
+            return convert(Math.floor(n / 100000)) +
+                ' Lakh' +
+                (n % 100000 ? ' ' + convert(n % 100000) : '');
+        }
+        return convert(Math.floor(n / 10000000)) +
+            ' Crore' +
+            (n % 10000000 ? ' ' + convert(n % 10000000) : '');
+    }
+
+    if (num === 0) return 'Zero';
+    return convert(num);
+}
+
+document.addEventListener('DOMContentLoaded', function () {
+    const element = document.getElementById('amount-in-words');
+    const amount = parseFloat(element.dataset.amount) || 0;
+    const rupees = Math.floor(amount);
+    const paise = Math.round((amount - rupees) * 100);
+    let words = 'Rupees ' + numberToWords(rupees);
+    if (paise > 0) {
+        words += ' and ' + numberToWords(paise) + ' Paise';
+    }
+    words += ' Only';
+    element.textContent = words;
+});
+</script>
+{% endblock %}

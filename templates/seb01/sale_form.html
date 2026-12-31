@@ -1,7 +1,7 @@
 {% extends "base.html" %}
 {% block title %}{{ title }} | Surya E-Bikes{% endblock %}
 {% block content %}
-<div class="page-heading"><div><p class="eyebrow">Inventory record</p><h1>{{ title }}</h1></div><a class="secondary-btn" href="{% url 'sale_list' %}">Back</a></div>
+<div class="page-heading"><div><p class="eyebrow">Invoice details</p><h1>{{ title }}</h1></div><a class="secondary-btn" href="{% url 'sale_list' %}">View Invoices</a></div>
 <form method="post" class="form-panel">
     {% csrf_token %}
     {% if form.non_field_errors %}<div class="form-error">{{ form.non_field_errors }}</div>{% endif %}
@@ -29,6 +29,29 @@
         {% endfor %}
         </div>
     </fieldset>
-    <div class="form-actions"><a class="secondary-btn" href="{% url 'sale_list' %}">Cancel</a><button class="primary-btn" type="submit">Save Record</button></div>
+    <div class="invoice-total-preview">
+        <span>Sub Total</span><strong id="invoice-subtotal">₹0.00</strong>
+        <span>Discount</span><strong id="invoice-discount">₹0.00</strong>
+        <span>Grand Total</span><strong id="invoice-grand-total">₹0.00</strong>
+    </div>
+    <div class="form-actions"><a class="secondary-btn" href="{% url 'sale_list' %}">Cancel</a><button class="primary-btn" type="submit">Save &amp; Create Invoice</button></div>
 </form>
+<script>
+(function () {
+    const price = document.querySelector('[name="price"]');
+    const quantity = document.querySelector('[name="quantity"]');
+    const discount = document.querySelector('[name="discount"]');
+    function updateTotal() {
+        const subtotal = (parseFloat(price?.value) || 0) * (parseInt(quantity?.value) || 0);
+        const discountAmount = parseFloat(discount?.value) || 0;
+        document.getElementById('invoice-subtotal').textContent = '₹' + subtotal.toFixed(2);
+        document.getElementById('invoice-discount').textContent = '₹' + discountAmount.toFixed(2);
+        document.getElementById('invoice-grand-total').textContent = '₹' + (subtotal - discountAmount).toFixed(2);
+    }
+    [price, quantity, discount].forEach(function (field) {
+        if (field) field.addEventListener('input', updateTotal);
+    });
+    updateTotal();
+})();
+</script>
 {% endblock %}

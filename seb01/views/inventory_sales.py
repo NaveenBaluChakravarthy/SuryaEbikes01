@@ -2,10 +2,10 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
 from django.http import Http404
-from django.shortcuts import redirect, render
+from django.shortcuts import get_object_or_404, redirect, render
 
 from ..forms import SaleForm
-from ..models import Sale
+from ..models import Parameters, Sale
 
 
 @login_required
@@ -14,7 +14,8 @@ def sale_list(request):
     sales = Sale.objects.select_related('product', 'category', 'color', 'payment_mode')
     if query:
         sales = sales.filter(
-            Q(customer_name__icontains=query)
+            Q(invoice_number__icontains=query)
+            | Q(customer_name__icontains=query)
             | Q(mobile_number__icontains=query)
             | Q(chassis_number__icontains=query)
         )
@@ -25,10 +26,10 @@ def sale_list(request):
 def sale_create(request):
     form = SaleForm(request.POST or None)
     if request.method == 'POST' and form.is_valid():
-        form.save()
-        messages.success(request, 'Sale and inventory record added successfully.')
-        return redirect('sale_list')
-    return render(request, 'seb01/sale_form.html', {'form': form, 'title': 'Add Sale'})
+        sale = form.save()
+        messages.success(request, 'Invoice created successfully.')
+        return redirect('invoice_detail', pk=sale.pk)
+    return render(request, 'seb01/sale_form.html', {'form': form, 'title': 'Create Invoice'})
 
 
 @login_required
@@ -41,6 +42,25 @@ def sale_edit(request, pk):
     form = SaleForm(request.POST or None, instance=sale)
     if request.method == 'POST' and form.is_valid():
         form.save()
-        messages.success(request, 'Record updated successfully.')
-        return redirect('sale_list')
-    return render(request, 'seb01/sale_form.html', {'form': form, 'title': 'Edit Sale'})
+        messages.success(request, 'Invoice updated successfully.')
+        return redirect('invoice_detail', pk=sale.pk)
+    return render(request, 'seb01/sale_form.html', {'form': form, 'title': 'Edit Invoice'})
+
+
+@login_required
+def invoice_detail(request, pk):
+    sale = get_object_or_404(
+        Sale.objects.select_related('product', 'category', 'color', 'payment_mode'),
+        pk=pk,
+    )
+    parameter_values = {
+        'bank_name': Parameters.get_value('BANK_NAME', ''),
+        'account_name': Parameters.get_value('ACCOUNT_NAME', ''),
+        'account_number': Parameters.get_value('ACCOUNT_NUMBER', ''),
+        'ifsc_code': Parameters.get_value('IFSC_CODE', ''),
+        'branch_name': Parameters.get_value('BRANCH_NAME', ''),
+    }
+    return render(request, 'seb01/invoice_detail.html', {
+        'sale': sale,
+        'parameters': parameter_values,
+    })
