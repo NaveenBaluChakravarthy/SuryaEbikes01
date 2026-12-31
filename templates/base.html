@@ -19,6 +19,8 @@
         </div>
         <nav>
             <a href="{% url 'dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">Dashboard</a>
+            <a href="{% url 'vehicle_create' %}" class="{% if request.resolver_match.url_name == 'vehicle_create' %}active{% endif %}">Add Vehicle</a>
+            <a href="{% url 'vehicle_list' %}" class="{% if request.resolver_match.url_name == 'vehicle_list' %}active{% endif %}">List Vehicles</a>
             <a href="{% url 'sale_create' %}" class="{% if request.resolver_match.url_name == 'sale_create' %}active{% endif %}">Create Invoice</a>
             <a href="{% url 'sale_list' %}" class="{% if request.resolver_match.url_name == 'sale_list' or request.resolver_match.url_name == 'invoice_detail' or request.resolver_match.url_name == 'sale_edit' %}active{% endif %}">Invoices</a>
         </nav>

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}List Vehicles | Surya E-Bikes{% endblock %}
+{% block content %}
+<div class="page-heading">
+    <div><p class="eyebrow">Inventory</p><h1>List Vehicles</h1></div>
+    <a class="primary-btn" href="{% url 'vehicle_create' %}">+ Add Vehicle</a>
+</div>
+
+<form class="search-bar" method="get">
+    <input type="search" name="q" value="{{ query }}" placeholder="Search chassis, VIN, BIN, product or color">
+    <button type="submit">Search</button>
+</form>
+
+<section class="panel">
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Vehicle</th>
+                    <th>Chassis / VIN / BIN</th>
+                    <th>MCU / Motor / Charger</th>
+                    <th>Purchase</th>
+                    <th>Sale Price</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for vehicle in vehicles %}
+                <tr>
+                    <td>
+                        <strong>{{ vehicle.product.name }}</strong>
+                        <small>{{ vehicle.category.name }} · {{ vehicle.color.name }}</small>
+                    </td>
+                    <td>
+                        <small>Chassis: {{ vehicle.chassis_number }}</small>
+                        <small>VIN: {{ vehicle.vin_number }}</small>
+                        <small>BIN: {{ vehicle.bin_number }}</small>
+                    </td>
+                    <td>
+                        <small>MCU: {{ vehicle.mcu_number }}</small>
+                        <small>Motor: {{ vehicle.motor_number }}</small>
+                        <small>Charger: {{ vehicle.charger_number }}</small>
+                    </td>
+                    <td>
+                        <strong>₹{{ vehicle.purchase_price|floatformat:2 }}</strong>
+                        <small>{{ vehicle.purchase_date|date:"d M Y" }}</small>
+                    </td>
+                    <td><strong>₹{{ vehicle.sale_price|floatformat:2 }}</strong></td>
+                    <td>
+                        <form method="post" action="{% url 'vehicle_delete' vehicle.pk %}" onsubmit="return confirm('Delete vehicle {{ vehicle.chassis_number }}?');">
+                            {% csrf_token %}
+                            <button class="delete-link" type="submit">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="6" class="empty-state">No vehicles found.</td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+{% endblock %}

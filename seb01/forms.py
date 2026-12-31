@@ -1,6 +1,6 @@
 from django import forms
 from django.contrib.auth.forms import AuthenticationForm
-from .models import Category, Product, Color, PaymentMode, Sale
+from .models import Category, Product, Color, PaymentMode, Sale, Vehicle
 
 
 class LoginForm(AuthenticationForm):
@@ -31,3 +31,36 @@ class SaleForm(forms.ModelForm):
         self.fields['product'].queryset = Product.objects.filter(is_active=True)
         self.fields['color'].queryset = Color.objects.filter(is_active=True)
         self.fields['payment_mode'].queryset = PaymentMode.objects.filter(is_active=True)
+
+
+class VehicleForm(forms.ModelForm):
+    class Meta:
+        model = Vehicle
+        fields = (
+            'category',
+            'product',
+            'color',
+            'chassis_number',
+            'vin_number',
+            'bin_number',
+            'mcu_number',
+            'motor_number',
+            'charger_number',
+            'purchase_date',
+            'purchase_price',
+            'sale_price',
+        )
+        widgets = {
+            'purchase_date': forms.DateInput(attrs={'type': 'date'}),
+            'purchase_price': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
+            'sale_price': forms.NumberInput(attrs={'min': '0', 'step': '0.01'}),
+        }
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        for field in self.fields.values():
+            field.widget.attrs['class'] = 'form-control'
+
+        self.fields['category'].queryset = Category.objects.filter(is_active=True)
+        self.fields['product'].queryset = Product.objects.filter(is_active=True)
+        self.fields['color'].queryset = Color.objects.filter(is_active=True)

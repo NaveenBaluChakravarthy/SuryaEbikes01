@@ -309,6 +309,15 @@ td small {
     text-decoration: none
 }
 
+.delete-link {
+    border: 0;
+    background: none;
+    color: #b42318;
+    font-weight: 700;
+    cursor: pointer;
+    padding: 0;
+}
+
 .empty-state {
     text-align: center;
     color: var(--muted);

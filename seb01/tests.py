@@ -1,8 +1,9 @@
 from django.contrib.auth.models import User
+from django.db import IntegrityError, transaction
 from django.test import TestCase
 from django.urls import reverse
 
-from .models import Category, Color, Parameters, PaymentMode, Product, Sale
+from .models import Category, Color, Parameters, PaymentMode, Product, Sale, Vehicle
 
 
 class InvoiceTests(TestCase):
@@ -65,3 +66,57 @@ class InvoiceTests(TestCase):
         self.assertContains(response, 'Test Customer')
         self.assertContains(response, '74000.00')
         self.assertContains(response, '87320.00')
+
+    def test_vehicle_chassis_number_is_unique(self):
+        Vehicle.objects.create(
+            category=self.category,
+            product=self.product,
+            color=self.color,
+            chassis_number='UNIQUE-CHASSIS',
+            vin_number='VIN',
+            bin_number='BIN',
+            mcu_number='MCU',
+            motor_number='MOTOR',
+            charger_number='CHARGER',
+            purchase_date='2026-12-31',
+            purchase_price='65000',
+            sale_price='75000',
+        )
+        with transaction.atomic():
+            with self.assertRaises(IntegrityError):
+                Vehicle.objects.create(
+                    category=self.category,
+                    product=self.product,
+                    color=self.color,
+                    chassis_number='UNIQUE-CHASSIS',
+                    vin_number='VIN-2',
+                    bin_number='BIN-2',
+                    mcu_number='MCU-2',
+                    motor_number='MOTOR-2',
+                    charger_number='CHARGER-2',
+                    purchase_date='2026-12-31',
+                    purchase_price='65000',
+                    sale_price='75000',
+                )
+
+    def test_vehicle_can_be_deleted(self):
+        vehicle = Vehicle.objects.create(
+            category=self.category,
+            product=self.product,
+            color=self.color,
+            chassis_number='DELETE-CHASSIS',
+            vin_number='DELETE-VIN',
+            bin_number='DELETE-BIN',
+            mcu_number='DELETE-MCU',
+            motor_number='DELETE-MOTOR',
+            charger_number='DELETE-CHARGER',
+            purchase_date='2026-12-31',
+            purchase_price='65000',
+            sale_price='75000',
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.post(reverse('vehicle_delete', args=[vehicle.pk]))
+
+        self.assertRedirects(response, reverse('vehicle_list'))
+        self.assertFalse(Vehicle.objects.filter(pk=vehicle.pk).exists())
