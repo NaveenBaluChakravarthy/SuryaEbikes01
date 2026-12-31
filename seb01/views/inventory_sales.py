@@ -1,7 +1,7 @@
 from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.db.models import Q
-from django.http import Http404
+from django.http import Http404, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
 
 from ..forms import SaleForm, VehicleForm
@@ -48,6 +48,35 @@ def vehicle_delete(request, pk):
         messages.success(request, f'Vehicle {chassis_number} deleted successfully.')
         return redirect('vehicle_list')
     return redirect('vehicle_list')
+
+
+@login_required
+def vehicle_lookup(request):
+    chassis_number = request.GET.get('chassis', '').strip()
+    if not chassis_number:
+        return JsonResponse({'found': False})
+
+    vehicle = (
+        Vehicle.objects.select_related('category', 'product', 'color')
+        .filter(chassis_number__iexact=chassis_number)
+        .first()
+    )
+    if not vehicle:
+        return JsonResponse({'found': False})
+
+    return JsonResponse({
+        'found': True,
+        'category': vehicle.category_id,
+        'product': vehicle.product_id,
+        'color': vehicle.color_id,
+        'chassis_number': vehicle.chassis_number,
+        'vin_number': vehicle.vin_number,
+        'bin_number': vehicle.bin_number,
+        'mcu_number': vehicle.mcu_number,
+        'motor_number': vehicle.motor_number,
+        'charger_number': vehicle.charger_number,
+        'sale_price': str(vehicle.sale_price),
+    })
 
 
 @login_required

@@ -10,6 +10,7 @@ from .views import (
     vehicle_create,
     vehicle_delete,
     vehicle_list,
+    vehicle_lookup,
 )
 
 urlpatterns = [
@@ -23,4 +24,5 @@ urlpatterns = [
     path('vehicles/add/', vehicle_create, name='vehicle_create'),
     path('vehicles/', vehicle_list, name='vehicle_list'),
     path('vehicles/<int:pk>/delete/', vehicle_delete, name='vehicle_delete'),
+    path('vehicles/lookup/', vehicle_lookup, name='vehicle_lookup'),
 ]

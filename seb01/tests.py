@@ -120,3 +120,30 @@ class InvoiceTests(TestCase):
 
         self.assertRedirects(response, reverse('vehicle_list'))
         self.assertFalse(Vehicle.objects.filter(pk=vehicle.pk).exists())
+
+    def test_vehicle_lookup_populates_invoice_fields(self):
+        vehicle = Vehicle.objects.create(
+            category=self.category,
+            product=self.product,
+            color=self.color,
+            chassis_number='LOOKUP-CHASSIS',
+            vin_number='LOOKUP-VIN',
+            bin_number='LOOKUP-BIN',
+            mcu_number='LOOKUP-MCU',
+            motor_number='LOOKUP-MOTOR',
+            charger_number='LOOKUP-CHARGER',
+            purchase_date='2026-12-31',
+            purchase_price='65000',
+            sale_price='80000',
+        )
+        self.client.force_login(self.user)
+
+        response = self.client.get(
+            reverse('vehicle_lookup'),
+            {'chassis': vehicle.chassis_number},
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.json()['found'])
+        self.assertEqual(response.json()['vin_number'], 'LOOKUP-VIN')
+        self.assertEqual(response.json()['sale_price'], '80000.00')

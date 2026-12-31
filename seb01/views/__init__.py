@@ -8,6 +8,7 @@ from .inventory_sales import (
     vehicle_create,
     vehicle_delete,
     vehicle_list,
+    vehicle_lookup,
 )
 
 __all__ = [
@@ -20,4 +21,5 @@ __all__ = [
     'vehicle_create',
     'vehicle_list',
     'vehicle_delete',
+    'vehicle_lookup',
 ]

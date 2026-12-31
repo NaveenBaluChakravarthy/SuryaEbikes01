@@ -41,6 +41,53 @@
     const price = document.querySelector('[name="price"]');
     const quantity = document.querySelector('[name="quantity"]');
     const discount = document.querySelector('[name="discount"]');
+    const chassis = document.querySelector('[name="chassis_number"]');
+    let lookupTimeout;
+
+    function setFieldValue(name, value) {
+        const field = document.querySelector('[name="' + name + '"]');
+        if (field) field.value = value == null ? '' : value;
+    }
+
+    function setSelectValue(name, value) {
+        const field = document.querySelector('[name="' + name + '"]');
+        if (!field) return;
+        field.value = String(value);
+        field.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+
+    async function lookupVehicle() {
+        if (!chassis || chassis.value.trim().length < 1) return;
+        try {
+            const response = await fetch(
+                '{% url "vehicle_lookup" %}?chassis=' + encodeURIComponent(chassis.value.trim()),
+                { headers: { 'X-Requested-With': 'XMLHttpRequest' } }
+            );
+            const vehicle = await response.json();
+            if (!vehicle.found) return;
+
+            setSelectValue('category', vehicle.category);
+            setSelectValue('product', vehicle.product);
+            setSelectValue('color', vehicle.color);
+            setFieldValue('vin_number', vehicle.vin_number);
+            setFieldValue('bin_number', vehicle.bin_number);
+            setFieldValue('mcu_number', vehicle.mcu_number);
+            setFieldValue('motor_number', vehicle.motor_number);
+            setFieldValue('charger_number', vehicle.charger_number);
+            setFieldValue('price', vehicle.sale_price);
+            updateTotal();
+        } catch (error) {
+            console.error('Unable to look up vehicle', error);
+        }
+    }
+
+    if (chassis) {
+        chassis.addEventListener('input', function () {
+            clearTimeout(lookupTimeout);
+            lookupTimeout = setTimeout(lookupVehicle, 250);
+        });
+    }
+
     function updateTotal() {
         const subtotal = (parseFloat(price?.value) || 0) * (parseInt(quantity?.value) || 0);
         const discountAmount = parseFloat(discount?.value) || 0;
